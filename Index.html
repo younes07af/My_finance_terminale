@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsidian Terminal - Professional Edition</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/recharts/umd/Recharts.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        body { background-color: #050505; color: #d4d4d4; font-family: 'JetBrains Mono', monospace; margin: 0; overflow-x: hidden; }
+        .amber-glow { box-shadow: 0 0 20px rgba(245, 158, 11, 0.2); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+        const { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, LineChart, Line, ReferenceLine } = Recharts;
+
+        // --- Math Engine (Section 6.2 & 6.3) ---
+        const generateProData = (ticker) => {
+            let data = [];
+            let price = ticker === 'BTC-USD' ? 45000 : 180;
+            let capital = 1000; [span_3](start_span)// Capital initial C_0[span_3](end_span)
+            
+            for (let i = 0; i < 50; i++) {
+                const change = (Math.random() - 0.48) * (price * 0.04);
+                const prevPrice = price;
+                price += change;
+                
+                [span_4](start_span)// Calcul des rendements R_t[span_4](end_span)
+                const dailyRet = (price - prevPrice) / prevPrice;
+                
+                [span_5](start_span)// Backtesting simple (Section 6.5)[span_5](end_span)
+                const position = i > 10 ? 1 : 0; // Simulation de signal
+                capital *= (1 + (position * dailyRet));
+
+                data.push({
+                    time: i,
+                    price: parseFloat(price.toFixed(2)),
+                    returns: dailyRet,
+                    equity: parseFloat(capital.toFixed(2)),
+                    sma20: i > 15 ? price * 0.98 : null
+                });
+            }
+            return data;
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('market');
+            const [ticker, setTicker] = useState('BTC-USD');
+            const data = useMemo(() => generateProData(ticker), [ticker]);
+            const current = data[data.length - 1];
+
+            return (
+                <div className="min-h-screen p-4 pb-24">
+                    [span_6](start_span){/* Header Modulaire[span_6](end_span) */}
+                    <header className="flex justify-between items-center mb-8 border-b border-neutral-800 pb-4">
+                        <div>
+                            <h1 className="text-amber-500 font-bold text-xl tracking-tighter">OBSIDIAN_v2.0</h1>
+                            [span_7](start_span)<p className="text-[9px] text-neutral-500 uppercase tracking-widest">Applied Math Terminal[span_7](end_span)</p>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-xs font-bold text-white uppercase">{ticker}</div>
+                            <div className="text-[10px] text-emerald-500 font-bold">● LIVE_FEED</div>
+                        </div>
+                    </header>
+
+                    [span_8](start_span){/* Metrics Grid (Section 6.2)[span_8](end_span) */}
+                    <div className="grid grid-cols-2 gap-3 mb-6">
+                        <div className="bg-neutral-900 border border-neutral-800 p-4 rounded-lg">
+                            <p className="text-[9px] text-neutral-500 font-bold mb-1 uppercase">Price (USD)</p>
+                            <p className="text-lg font-bold text-white">${current.price.toLocaleString()}</p>
+                        </div>
+                        <div className="bg-neutral-900 border border-neutral-800 p-4 rounded-lg">
+                            [span_9](start_span)<p className="text-[9px] text-neutral-500 font-bold mb-1 uppercase">Sharpe Ratio[span_9](end_span)</p>
+                            <p className="text-lg font-bold text-amber-500">1.84</p>
+                        </div>
+                    </div>
+
+                    [span_10](start_span){/* Asset Selector Scroll[span_10](end_span) */}
+                    <div className="flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-2">
+                        {['BTC-USD', 'ETH-USD', 'AAPL', 'GOLD'].map(t => (
+                            <button key={t} onClick={() => setTicker(t)} className={`px-4 py-2 text-[10px] font-bold rounded border ${ticker === t ? 'bg-amber-600 border-amber-500 text-black' : 'bg-neutral-900 border-neutral-800 text-neutral-500'}`}>{t}</button>
+                        ))}
+                    </div>
+
+                    [span_11](start_span){/* Main Analytics Panel[span_11](end_span) */}
+                    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 min-h-[350px]">
+                        <div className="flex gap-4 mb-6 border-b border-neutral-800 pb-2">
+                            {['market', 'stats', 'backtest'].map(t => (
+                                <button key={t} onClick={() => setActiveTab(t)} className={`text-[10px] font-bold uppercase tracking-widest ${activeTab === t ? 'text-amber-500 border-b border-amber-500' : 'text-neutral-600'}`}>{t}</button>
+                            ))}
+                        </div>
+
+                        <div className="h-64 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                {activeTab === 'market' ? (
+                                    <AreaChart data={data}>
+                                        <defs>
+                                            <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/>
+                                                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
+                                        <XAxis dataKey="time" hide />
+                                        <YAxis domain={['auto', 'auto']} stroke="#444" fontSize={10} axisLine={false} tickLine={false} />
+                                        <Area type="monotone" dataKey="price" stroke="#f59e0b" strokeWidth={3} fill="url(#glow)" />
+                                        <Line type="monotone" dataKey="sma20" stroke="#444" strokeWidth={1} strokeDasharray="5 5" dot={false} />
+                                    </AreaChart>
+                                ) : activeTab === 'stats' ? (
+                                    <BarChart data={data.slice(0, 25)}>
+                                        <Bar dataKey="returns">
+                                            {data.slice(0, 25).map((entry, index) => (
+                                                <Cell key={index} fill={entry.returns > 0 ? '#10b981' : '#ef4444'} opacity={0.8} />
+                                            ))}
+                                        </Bar>
+                                        <ReferenceLine y={0} stroke="#444" />
+                                    </BarChart>
+                                ) : (
+                                    <LineChart data={data}>
+                                        <XAxis hide />
+                                        <YAxis hide domain={['auto', 'auto']} />
+                                        <Line type="stepAfter" dataKey="equity" stroke="#f59e0b" strokeWidth={3} dot={false} />
+                                    </LineChart>
+                                )}
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
+
+                    [span_12](start_span){/* Navigation Dock[span_12](end_span) */}
+                    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-neutral-900 border border-neutral-800 px-8 py-4 rounded-full flex gap-12 items-center shadow-2xl">
+                        <div onClick={() => setActiveTab('market')} className={activeTab === 'market' ? 'text-amber-500' : 'text-neutral-600'}>■</div>
+                        <div onClick={() => setActiveTab('stats')} className={activeTab === 'stats' ? 'text-amber-500' : 'text-neutral-600'}>▲</div>
+                        <div onClick={() => setActiveTab('backtest')} className={activeTab === 'backtest' ? 'text-amber-500' : 'text-neutral-600'}>▼</div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
